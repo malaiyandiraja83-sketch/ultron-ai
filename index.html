@@ -1,1 +1,82 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRON AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030303;color:#ff2525;font-family:Arial;display:flex;justify-content:center;align-items:center;min-height:100vh;text-align:center}
+.app{width:100%;padding:20px}
+h1{letter-spacing:9px;font-size:35px;text-shadow:0 0 20px red}
+.status{color:#ff7777;font-size:12px;letter-spacing:3px}
+.hud{width:230px;height:230px;border-radius:50%;margin:35px auto;border:2px solid red;box-shadow:0 0 20px red,inset 0 0 30px #a00000;display:flex;align-items:center;justify-content:center;position:relative;animation:pulse 3s infinite}
+.hud:before,.hud:after{content:"";position:absolute;border-radius:50%;border:1px dashed red}
+.hud:before{inset:15px}
+.hud:after{inset:35px;border-style:solid}
+.core{width:75px;height:75px;border-radius:50%;background:radial-gradient(circle,#fff,#ff2525 30%,#600 75%);box-shadow:0 0 35px red}
+@keyframes pulse{50%{box-shadow:0 0 35px red,inset 0 0 45px red}}
+#output{min-height:55px;color:#ff7777;font-size:14px;margin:15px auto;max-width:350px;line-height:1.6}
+input{width:75%;padding:14px;background:#111;border:1px solid red;color:white;border-radius:8px}
+button{background:#170000;color:#ff3333;border:1px solid red;padding:13px 18px;border-radius:8px;margin:7px}
+.mic{font-size:22px;width:65px;height:65px;border-radius:50%}
+.footer{font-size:10px;color:#8b4444;letter-spacing:3px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>ULTRON</h1>
+<div class="status" id="status">SYSTEM ONLINE</div>
+<div class="hud"><div class="core"></div></div>
+<div id="output">I AM ULTRON. SYSTEMS READY.</div>
+<input id="message" placeholder="Speak or type a command...">
+<br>
+<button onclick="send()">SEND</button>
+<button class="mic" onclick="listen()">🎙️</button>
+<br>
+<button onclick="speak('Systems online. I am listening.')">ACTIVATE VOICE</button>
+<div class="footer">ARTIFICIAL INTELLIGENCE SYSTEM</div>
+</div>
+<script>
+const output=document.getElementById("output");
+const statusText=document.getElementById("status");
+function speak(text){
+if(!('speechSynthesis' in window)){output.innerText="Speech not supported";return;}
+speechSynthesis.cancel();
+const msg=new SpeechSynthesisUtterance(text);
+msg.lang="en-US";msg.rate=.86;msg.pitch=.65;msg.volume=1;
+speechSynthesis.speak(msg);
+}
+function send(){
+const input=document.getElementById("message");
+const text=input.value.trim();
+if(!text)return;
+output.innerText="YOU: "+text;
+statusText.innerText="PROCESSING...";
+const answer="Command received. I am ULTRON. Your system is ready.";
+setTimeout(()=>{
+output.innerText=answer;
+statusText.innerText="SYSTEM ONLINE";
+speak(answer);
+},500);
+input.value="";
+}
+function listen(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){output.innerText="Please use Google Chrome for voice recognition.";return;}
+const recognition=new SR();
+recognition.lang="en-IN";
+recognition.onstart=()=>statusText.innerText="LISTENING...";
+recognition.onresult=e=>{
+document.getElementById("message").value=e.results[0][0].transcript;
+send();
+};
+recognition.onerror=()=>statusText.innerText="VOICE ERROR";
+recognition.onend=()=>{if(statusText.innerText==="LISTENING...")statusText.innerText="SYSTEM ONLINE";};
+recognition.start();
+}
+</script>
+</body>
+</html>
+
